@@ -157,17 +157,13 @@ async function show(id) {
     </div>
 
     <section>
-      <h2>Needs attention</h2>
-      <div class="card attn ${attn.length || attn2.length || rec.limited?.length ? "" : "ok"}">
-        ${attn.length || attn2.length ? `<ul>${attn.map((r) => `<li><b>Row ${r.n}, ${esc(r.c)}</b> ${pill(r.r)}<br>${esc(r.q)}${steps[r.n] ? `<br><b>Mitigation:</b> ${esc(steps[r.n])}` : ""}</li>`).join("")}${attn2.map((n) => `<li><b>Row ${n}, ${esc(HUMAN[n][0])}</b> ${pill(rt[n])} (team rating)</li>`).join("")}</ul>` : `<p style="margin:0">No Red or Gray rows.</p>`}
-        ${limited.size ? `<p style="margin:10px 0 0"><b>Limited public evidence</b> on rows ${[...limited].sort((a,b) => a-b).join(", ")}. Confirm these directly with the vendor.</p>` : ""}
-      </div>
-    </section>
-
-    <section>
-      <h2>Other flags</h2>
-      <div class="card">${esc(rec.other || "None identified")}</div>
-      ${(rec.signals || []).length ? `<div class="card" style="margin-top:12px"><b>Signals for the bank</b><ul>${rec.signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+      <h2>Company profile</h2>
+      <div class="card"><dl class="kv">
+        <dt>Team</dt><dd>${esc(rec.team)}</dd>
+        <dt>Capital</dt><dd>${esc(rec.capital)}</dd>
+        <dt>Website</dt><dd>${link(rec.site)}</dd>
+        <dt>Record</dt><dd>${esc(rec.rec)}</dd>
+      </dl></div>
     </section>
 
     <section>
@@ -199,13 +195,17 @@ async function show(id) {
     </section>
 
     <section>
-      <h2>Company profile</h2>
-      <div class="card"><dl class="kv">
-        <dt>Team</dt><dd>${esc(rec.team)}</dd>
-        <dt>Capital</dt><dd>${esc(rec.capital)}</dd>
-        <dt>Website</dt><dd>${link(rec.site)}</dd>
-        <dt>Record</dt><dd>${esc(rec.rec)}</dd>
-      </dl></div>
+      <h2>Needs attention</h2>
+      <div class="card attn ${attn.length || attn2.length || rec.limited?.length ? "" : "ok"}">
+        ${attn.length || attn2.length ? `<ul>${attn.map((r) => `<li><b>Row ${r.n}, ${esc(r.c)}</b> ${pill(r.r)}<br>${esc(r.q)}${steps[r.n] ? `<br><b>Mitigation:</b> ${esc(steps[r.n])}` : ""}</li>`).join("")}${attn2.map((n) => `<li><b>Row ${n}, ${esc(HUMAN[n][0])}</b> ${pill(rt[n])} (team rating)</li>`).join("")}</ul>` : `<p style="margin:0">No Red or Gray rows.</p>`}
+        ${limited.size ? `<p style="margin:10px 0 0"><b>Limited public evidence</b> on rows ${[...limited].sort((a,b) => a-b).join(", ")}. Confirm these directly with the vendor.</p>` : ""}
+      </div>
+    </section>
+
+    <section>
+      <h2>Other flags</h2>
+      <div class="card">${esc(rec.other || "None identified")}</div>
+      ${(rec.signals || []).length ? `<div class="card" style="margin-top:12px"><b>Signals for the bank</b><ul>${rec.signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
     </section>
 
     <div class="foot"><a href="#">All reports</a><a href="reports/${esc(id)}.md">Markdown</a><a href="reports/${esc(id)}.json">JSON</a><a href="#" id="print">Print or save as PDF</a><a href="https://claude.ai/artifact/SjKxr1SL5CeLHatRdPprH9#s-${esc(rec.rec)}" target="_blank" rel="noopener">Open in Lens</a></div>`;
