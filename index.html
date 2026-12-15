@@ -19,11 +19,17 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--yb)}
 .pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600}
 .Green{color:var(--g);background:var(--gb)}.Amber{color:var(--a);background:var(--ab)}.Red{color:var(--r);background:var(--rb)}.Gray,.Pending{color:var(--y);background:var(--yb)}
 .STOP{background:#ff6f59;color:#fff}.HOLD{background:#c98a00;color:#fff}.ADVANCE{background:#1e7b47;color:#fff}
+.brief h1{font-size:30px;margin:6px 0 14px}.brief h2{border-top:2px solid #00463c;padding-top:14px;margin-top:28px}.brief h3{font-size:17px}
+.brief table{font-size:14px;margin:8px 0}.brief td:nth-child(5){min-width:260px}.scroll{overflow-x:auto}
+.brief p strong{font-size:22px}
+@media print{header,.no-print{display:none}main{padding:0}.scroll{overflow:visible}}
 .muted{color:var(--muted)}.small{font-size:14px}.src a{word-break:break-all}a{color:inherit}
 </style>
 </head>
 <body>
 <header><h1><a href="#">Lens screening reports</a></h1><p>Read-only archive. Screenings run in the Lens hub in Claude.</p></header>
+<script src="vendor/marked-15.0.12.min.js"></script>
+<script src="vendor/purify-3.5.0.min.js"></script>
 <main id="app"><p class="muted">Loading...</p></main>
 <script>
 {
@@ -45,16 +51,22 @@ async function list() {
 
 async function show(id) {
   if (!/^[A-Za-z0-9-]+$/.test(id)) return list();
-  let doc; try { doc = await get(`reports/${id}.json`); } catch { $("#app").innerHTML = `<div class="card"><p>Report not found. <a href="#">All reports</a></p></div>`; return; }
-  const rec = doc.screening, rt = doc.teamRatings || {};
-  const p1 = rec.rows.reduce((s,r) => s + pts(r.r, r.max), 0);
-  $("#app").innerHTML = `<p><a href="#">All reports</a> · <a href="reports/${esc(id)}.md">Markdown</a> · <a href="reports/${esc(id)}.json">JSON</a></p>
-    <div class="card"><h2>${esc(rec.name)}</h2><p class="small muted">${esc(rec.rec)}. Screened ${esc(rec.date)}. ${link(rec.site)}</p><p>${esc(rec.what)}</p>
-    <p class="small">Industry: ${esc(rec.industry)}. Stage: ${esc(rec.stage)}. Capital: ${esc(rec.capital)}.</p><p class="small">Team: ${esc(rec.team)}</p></div>
-    <div class="card"><h2>Part 1: ${p1} of 78</h2><table><thead><tr><th>Row</th><th>Criterion</th><th>Rating</th><th>Finding</th></tr></thead><tbody>${rec.rows.map((r) =>
-      `<tr><td>${r.n}</td><td>${esc(r.c)}<div class="small muted">max ${r.max}</div></td><td>${pill(r.r)}</td><td>${esc(r.f)}${(r.src||[]).map((s) => `<div class="src small">${link(s.u, s.t)}</div>`).join("")}${r.q && !/^none$/i.test(r.q) ? `<div class="small"><b>Step 2:</b> ${esc(r.q)}</div>` : ""}${rec.steps && rec.steps[r.n] ? `<div class="small"><b>Mitigation:</b> ${esc(rec.steps[r.n])}</div>` : ""}</td></tr>`).join("")}</tbody></table>
-    <p>Other flags: ${esc(rec.other || "None identified")}</p></div>
-    <div class="card"><h2>Part 2: Partnership Team</h2>${["10","11"].map((n) => `<h3>Row ${n}: ${rt[n] ? pill(rt[n]) : pill("Pending")}</h3><ul>${(((rec.p2||{})[n]||{}).ev||[]).map((e) => `<li>${esc(e.t)} (${link(e.u, e.s)})</li>`).join("")}</ul>`).join("")}</div>`;
+  $("#app").innerHTML = `<p class="muted">Loading the brief...</p>`;
+  let text;
+  try { const r = await fetch(`reports/${id}.md`, {cache: "no-cache"}); if (!r.ok) throw 0; text = await r.text(); }
+  catch { $("#app").innerHTML = `<div class="card"><p>Report not found. <a href="#">All reports</a></p></div>`; return; }
+  let html;
+  try { html = DOMPurify.sanitize(marked.parse(text), {FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style"]}); }
+  catch { html = `<pre style="white-space:pre-wrap">${esc(text)}</pre>`; }
+  $("#app").innerHTML = `<p class="no-print"><a href="#">All reports</a> · <a href="reports/${esc(id)}.md">Markdown</a> · <a href="reports/${esc(id)}.json">JSON</a> · <a href="#" id="print">Print or save as PDF</a></p><article class="brief">${html}</article>`;
+  document.querySelectorAll(".brief a").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
+  document.querySelectorAll(".brief td, .brief strong").forEach((el) => {
+    const t = el.textContent.trim();
+    if (/^(Green|Amber|Red|Gray)$/.test(t)) el.innerHTML = pill(t);
+    const m = t.match(/Status: (STOP|HOLD|ADVANCE)/); if (m) el.insertAdjacentHTML("beforeend", " " + pill(m[1]));
+  });
+  document.querySelectorAll(".brief table").forEach((t) => { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.append(t); });
+  $("#print").onclick = (e) => { e.preventDefault(); window.print(); };
 }
 
 function route() { const h = decodeURIComponent(location.hash.slice(1)); h.startsWith("s-") ? show(h.slice(2)) : list(); }
