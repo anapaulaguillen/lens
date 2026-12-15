@@ -13,7 +13,11 @@
       "Red": 0,
       "Gray": 0
     },
-    "final": null
+    "final": {
+      "part2": 22,
+      "total": 78,
+      "status": "ADVANCE"
+    }
   },
   {
     "rec": "SPL-20261215-CopilotKitAi",

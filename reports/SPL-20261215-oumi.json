@@ -281,5 +281,10 @@
     "team": "Co-founder and CEO Manos Koukoumidis was a senior engineering manager in Google Cloud AI. The other co-founders are Matthew Persons and Jeremiah Greer, both former Google AI and Microsoft engineers; William Zeng, who worked on AI safety at Google; and Kostas Aisopos, a former Google staff engineer who also worked at Microsoft.",
     "what": "Oumi offers an open-source library and a commercial platform that automate building, evaluating, training and deploying custom small AI models and agents, so an enterprise can own its specialized models instead of renting frontier LLM APIs."
   },
-  "teamRatings": {}
+  "teamRatings": {
+    "10": "Green",
+    "11": "Green",
+    "generated": "2026-12-15",
+    "reviewer": "Ana G"
+  }
 }
