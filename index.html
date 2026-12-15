@@ -38,11 +38,19 @@ h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
 .split b{display:block;color:#fff;font:700 22px "Inter Tight"}
 main{padding:26px 0 60px}
 .strip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:-22px;position:relative}
-.seg{display:flex;gap:3px;height:34px;border-radius:8px;overflow:hidden}
-.seg div{display:flex;align-items:center;justify-content:center;font:600 12px Inter;color:#fff}
-.seg .Green{background:var(--G)}.seg .Amber{background:var(--A);color:#1b1300}.seg .Red{background:var(--R)}.seg .Gray{background:var(--Y)}.seg .Pending{background:repeating-linear-gradient(45deg,var(--Yb),var(--Yb) 6px,var(--line) 6px,var(--line) 12px);color:var(--muted)}
-.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:var(--muted)}
-.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.gwrap{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:720px){.gwrap{grid-template-columns:minmax(0,1fr)}}
+.gauge{width:100%;height:auto;display:block}
+.gauge .lbl{font:600 11px Inter;fill:var(--muted)}
+.gauge .val{font:800 40px "Inter Tight";fill:var(--ink)}
+.gauge .sub{font:500 12px Inter;fill:var(--muted)}
+.rules{display:grid;gap:10px}
+.rule{display:grid;grid-template-columns:14px minmax(0,1fr);gap:4px 12px;padding:10px 12px;border-radius:12px;border:1px solid transparent;opacity:.55}
+.rule.on{opacity:1;border-color:var(--line);background:var(--bg)}
+.rule i{width:14px;height:14px;border-radius:4px;margin-top:3px}
+.rule b{font:700 15px "Inter Tight";letter-spacing:.02em}
+.rule span{grid-column:2;font-size:14px;color:var(--muted)}
+.gnote{margin-top:12px;font-size:14px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 section{margin-top:34px}
@@ -121,12 +129,35 @@ async function list() {
     </a>`).join("")}</div>` : `<div class="card">No reports archived yet.</div>`;
 }
 
+function gauge(fr, p1) {
+  const cx = 130, cy = 130, R = 100, W = 24;
+  const pt = (v, r) => { const t = Math.PI * (1 - v / 100); return [cx + r * Math.cos(t), cy - r * Math.sin(t)]; };
+  const arc = (a, b, c) => { const [x1, y1] = pt(a, R), [x2, y2] = pt(b, R); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${c}" stroke-width="${W}" fill="none"/>`; };
+  const tick = (v) => { const [x, y] = pt(v, R + W / 2 + 12); return `<text class="lbl" x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle">${v}</text>`; };
+  let needle = "";
+  if (fr) { const [x, y] = pt(Math.max(0, Math.min(100, fr.total)), R - 6);
+    needle = `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="9" fill="var(--ink)"/>`; }
+  const svg = `<svg class="gauge" viewBox="-14 0 288 184" role="img" aria-label="${fr ? `Total score ${fr.total} of 100, status ${fr.status}` : "Awaiting team rating"}">
+    ${arc(0, 49.5, "var(--R)")}${arc(50.5, 69.5, "var(--A)")}${arc(70.5, 100, "var(--G)")}
+    ${[0, 50, 70, 100].map(tick).join("")}${needle}
+    <text class="val" x="${cx}" y="${cy + 50}" text-anchor="middle">${fr ? fr.total : "–"}</text>
+  </svg>`;
+  const rules = [
+    ["STOP", "var(--R)", "Total 0 to 49, with no Gray rows."],
+    ["HOLD", "var(--A)", "Total 50 to 69, or any row rated Red or Gray."],
+    ["ADVANCE", "var(--G)", "Total 70 to 100, with no Red or Gray rows."],
+  ];
+  const note = !fr ? `Part 1 is ${p1} of 78. The final score and status unlock when the team rates Rows 10 and 11.`
+    : fr.status === "HOLD" && fr.total >= 70 ? "The score is in the Advance range, but a Red or Gray row holds it."
+    : fr.status === "HOLD" && fr.total <= 49 ? "The score is in the Stop range, but a Gray row holds it until the gap is resolved." : "";
+  return `<div class="gwrap"><div>${svg}</div><div><div class="rules">${rules.map(([k, c, t]) => `<div class="rule ${fr && fr.status === k ? "on" : ""}"><i style="background:${c}"></i><b>${k}</b><span>${t}</span></div>`).join("")}</div>${note ? `<div class="gnote">${esc(note)}</div>` : ""}</div></div>`;
+}
+
 async function show(id) {
   if (!/^[A-Za-z0-9-]+$/.test(id)) return list();
   let doc; try { doc = await get(`reports/${id}.json`); } catch { $("#app").innerHTML = `<div class="card">Report not found. <a href="#">All reports</a></div>`; return; }
   const rec = doc.screening, rt = doc.teamRatings || {}, fr = final(rec, rt);
   const p1 = rec.rows.reduce((s,r) => s + pts(r.r, r.max), 0);
-  const counts = Object.fromEntries(RAT.map((k) => [k, rec.rows.filter((r) => r.r === k).length]));
   const limited = new Set((rec.limited || []).map(String));
   const steps = rec.steps || {};
   document.title = `${rec.name}: Lens final brief`;
@@ -145,16 +176,11 @@ async function show(id) {
       ${fr ? `<div style="font-size:13px;color:var(--lime);margin-top:10px">${esc(fr.why)} Rated by ${esc(rt.reviewer || "the team")} on ${esc(rt.generated)}.</div>` : ""}
     </div></div>`;
 
-  const segs = rec.rows.map((r) => ({n: r.n, max: r.max, r: r.r}))
-    .concat(["10","11"].map((n) => ({n, max: HUMAN[n][1], r: RAT.includes(rt[n]) ? rt[n] : "Pending"})));
   const attn = rec.rows.filter((r) => r.r === "Red" || r.r === "Gray");
   const attn2 = ["10","11"].filter((n) => rt[n] === "Red" || rt[n] === "Gray");
 
   $("#app").innerHTML = `
-    <div class="strip">
-      <div class="seg" role="img" aria-label="Points by row">${segs.map((s) => `<div class="${esc(s.r)}" style="flex:${s.max}" title="Row ${s.n}: ${esc(s.r)}, ${s.r === "Pending" ? "not rated" : pts(s.r, s.max) + " of " + s.max}">${s.n}</div>`).join("")}</div>
-      <div class="legend">${RAT.map((k) => `<span><i class="dot" style="background:${COLOR[k]}"></i>${counts[k]} ${k}</span>`).join("")}<span>Width of each block = points available for that row</span></div>
-    </div>
+    <div class="strip">${gauge(fr, p1)}</div>
 
     <section>
       <h2>Company profile</h2>
