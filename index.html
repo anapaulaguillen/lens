@@ -62,15 +62,15 @@
   <h1><a href="#">Lens</a></h1>
   <span class="sub">AI-Powered Due Diligence. Startup screening hub</span>
   <span class="spacer"></span>
-  <button id="btn-add">+ Add screening</button>
+  <button id="btn-add">Paste a record</button>
+  <button id="btn-settings">Settings</button>
   <button id="btn-export">Back up all</button>
   <button id="btn-import">Restore backup</button>
   <input id="file-import" type="file" accept="application/json" class="hidden">
 </header>
 <main id="app"></main>
 
-<script>
-"use strict";
+<script type="module">
 /* ---------- Constants from the screening prompt ---------- */
 const CRITERIA = [
   [1, "Product maturity and live capabilities", 18],
@@ -176,13 +176,18 @@ function viewList() {
       <td>${fr ? `${fr.total} / 100 ${pill(fr.status)}` : pill("Pending") + ' <span class="small muted">team rating</span>'}</td></tr>`;
   }).join("");
   $("#app").innerHTML = `
+    <div class="card no-print">
+      <h2>New screening</h2>
+      <div id="run-area"></div>
+    </div>
     <div class="card">
       <h2>Screenings</h2>
       ${recs.length ? `<table><thead><tr><th>Startup</th><th>Date</th><th>Industry</th><th>Stage</th><th>Part 1</th><th>Final</th></tr></thead><tbody>${rows}</tbody></table>`
-        : `<p class="muted">No screenings yet. Run the Lens screening prompt in Claude, then click <b>+ Add screening</b> and paste the record it gives you.</p>`}
+        : `<p class="muted">No screenings yet. Enter a startup above and press <b>Start screening</b>.</p>`}
     </div>
-    <p class="notice">Screenings and team ratings are stored in this browser only. Nothing is sent to a server. Use <b>Back up all</b> to save a file you can restore on another computer or share with the team.</p>`;
+    <p class="notice">Screenings and team ratings are stored in this browser only. Only the startup name and website (plus the screening instructions) are sent to Claude when you press Start. Use <b>Back up all</b> to save a file you can restore on another computer or share with the team.</p>`;
   document.querySelectorAll("tr[data-rec]").forEach((tr) => tr.onclick = () => location.hash = "s-" + tr.dataset.rec);
+  renderRun();
 }
 
 function viewAdd() {
@@ -203,13 +208,18 @@ function viewAdd() {
     catch (x) { $("#msg").innerHTML = `<div class="err">This is not valid JSON: ${esc(x.message)}</div>`; return; }
     const errs = validate(rec);
     if (errs.length) { $("#msg").innerHTML = `<div class="err">Not saved. Please fix:\n- ${errs.map(esc).join("\n- ")}</div>`; return; }
-    const earlier = Object.values(screenings).filter((s) => s.site && s.site.replace(/\/+$/, "").toLowerCase() === rec.site.replace(/\/+$/, "").toLowerCase());
-    rec.rec = uniqueRec(rec.rec);
-    rec.savedAt = new Date().toISOString();
-    screenings[rec.rec] = rec; save(KEY_S, screenings);
-    if (earlier.length) sessionStorage.setItem("lens.earlier", earlier.map((s) => s.date).sort().pop());
-    location.hash = "s-" + rec.rec;
+    location.hash = "s-" + saveRecord(rec);
   };
+}
+
+function saveRecord(rec) {
+  const norm = (u) => String(u || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase();
+  const earlier = Object.values(screenings).filter((s) => norm(s.site) === norm(rec.site));
+  rec.rec = uniqueRec(rec.rec);
+  rec.savedAt = new Date().toISOString();
+  screenings[rec.rec] = rec; save(KEY_S, screenings);
+  if (earlier.length) sessionStorage.setItem("lens.earlier", earlier.map((s) => s.date).sort().pop());
+  return rec.rec;
 }
 
 function viewRecord(id) {
@@ -316,8 +326,139 @@ function download(name, text, type) {
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+/* ---------- Automatic screening with Claude ---------- */
+const KEY_API = "lens.apiKey";
+const MODEL = "claude-opus-5-5";
+let job = null; // { name, site, status, searches, fetches, last, started, error, ctrl, rec }
+
+function viewSettings() {
+  const has = !!localStorage.getItem(KEY_API);
+  $("#app").innerHTML = `
+    <div class="card">
+      <h2>Settings</h2>
+      <p>Lens runs screenings with Claude (${MODEL}) and web search, using your Claude API key.</p>
+      <p class="small muted">The key is kept only in this browser and is sent only to api.anthropic.com. It is never stored on the website or in GitHub. Anyone who uses this browser profile can use it, so remove it on shared computers. Get a key at console.anthropic.com, under API keys. Usage is billed to that Console account.</p>
+      <div class="row-actions">
+        <input type="password" id="api-key" placeholder="${has ? "Saved. Paste a new key to replace it" : "sk-ant-..."}" style="min-width:320px" autocomplete="off">
+        <button class="primary" id="key-save">Save key</button>
+        ${has ? '<button class="danger" id="key-del">Remove key</button>' : ""}
+        <a class="btn" href="#">Done</a>
+      </div>
+      <div id="msg" style="margin-top:10px">${has ? '<span class="ok">A key is saved in this browser.</span>' : ""}</div>
+    </div>`;
+  $("#key-save").onclick = () => {
+    const v = $("#api-key").value.trim();
+    if (!/^sk-ant-/.test(v)) { $("#msg").innerHTML = '<span class="err">That does not look like a Claude API key (it should start with sk-ant-).</span>'; return; }
+    localStorage.setItem(KEY_API, v); viewSettings();
+  };
+  if (has) $("#key-del").onclick = () => { localStorage.removeItem(KEY_API); viewSettings(); };
+}
+
+function renderRun() {
+  const area = $("#run-area"); if (!area) return;
+  const hasKey = !!localStorage.getItem(KEY_API);
+  if (job && job.status === "running") {
+    const secs = Math.round((Date.now() - job.started) / 1000);
+    area.innerHTML = `
+      <p><b>Screening ${esc(job.name)}</b> <span class="muted small">(${esc(job.site)})</span></p>
+      <p class="small">Running for ${Math.floor(secs / 60)}m ${secs % 60}s. ${job.searches} web searches, ${job.fetches} pages read. A full screening usually takes 5 to 15 minutes. Keep this tab open.</p>
+      <p class="small muted">${esc(job.last || "Starting...")}</p>
+      <button class="danger" id="run-cancel">Cancel</button>`;
+    $("#run-cancel").onclick = () => job.ctrl.abort();
+    return;
+  }
+  area.innerHTML = `
+    ${job && job.status === "error" ? `<p class="err">The screening of ${esc(job.name)} did not finish: ${esc(job.error)}</p>` : ""}
+    ${hasKey ? "" : `<p class="notice">Add your Claude API key in <a href="#settings">Settings</a> before starting a screening.</p>`}
+    <div class="row-actions">
+      <label>Startup name <input type="text" id="in-name" value="${esc(job?.status === "error" ? job.name : "")}" placeholder="Acme AI"></label>
+      <label>Website <input type="text" id="in-site" value="${esc(job?.status === "error" ? job.site : "")}" placeholder="https://acme.ai" style="min-width:240px"></label>
+      <button class="primary" id="run-start" ${hasKey ? "" : "disabled"}>Start screening</button>
+    </div>
+    <div id="run-msg" class="small" style="margin-top:8px"></div>`;
+  $("#run-start").onclick = () => {
+    const name = $("#in-name").value.trim();
+    let site = $("#in-site").value.trim();
+    if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
+    if (!name || !safeUrl(site) || !/^https?:\/\/[^\s/]+\.[^\s/]+/.test(site)) { $("#run-msg").innerHTML = '<span class="err">Enter both the startup name and its website.</span>'; return; }
+    startJob(name, site);
+  };
+}
+
+function extractJson(text) {
+  const a = text.indexOf("{"), b = text.lastIndexOf("}");
+  if (a < 0 || b <= a) throw new Error("Claude did not return a JSON record.");
+  return JSON.parse(text.slice(a, b + 1));
+}
+
+async function startJob(name, site) {
+  job = { name, site, status: "running", searches: 0, fetches: 0, last: "", started: Date.now(), ctrl: new AbortController() };
+  const tick = setInterval(() => { if (location.hash === "" || location.hash === "#") renderRun(); }, 1000);
+  renderRun();
+  try {
+    const rec = await runScreening(name, site, job);
+    job.status = "done";
+    const id = saveRecord(rec);
+    location.hash = "s-" + id;
+  } catch (x) {
+    job.status = "error";
+    job.error = job.ctrl.signal.aborted ? "cancelled." : (x && x.message) || String(x);
+    renderRun();
+  } finally { clearInterval(tick); }
+}
+
+async function runScreening(name, site, j) {
+  const apiKey = localStorage.getItem(KEY_API);
+  if (!apiKey) throw new Error("no Claude API key is saved. Add one in Settings.");
+  const { default: Anthropic } = await import("./vendor/anthropic-sdk-1.21.0.js");
+  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
+  const res = await fetch("prompt.md", { cache: "no-cache" });
+  if (!res.ok) throw new Error("could not load the screening instructions (prompt.md).");
+  const system = await res.text();
+  const date = today();
+  const messages = [{ role: "user", content:
+    `Screen this startup for Lens.\nStartup name: ${name}\nWebsite: ${site}\nScreening date: ${date}\n\n` +
+    `Follow every rule in your instructions. Use web search and web fetch to gather the evidence. ` +
+    `When you are done, your final answer must be the JSON record only, with no other text.` }];
+  const tools = [
+    { type: "web_search_20260318", name: "web_search", max_uses: 40 },
+    { type: "web_fetch_20260318", name: "web_fetch", max_uses: 40 },
+  ];
+  let container, repairs = 0;
+  for (let round = 0; round < 15; round++) {
+    const params = {
+      model: MODEL, max_tokens: 64000, system, messages, tools,
+      thinking: { type: "adaptive" }, output_config: { effort: "high" },
+      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+    };
+    if (container) params.container = container;
+    const stream = client.beta.messages.stream(params, { signal: j.ctrl.signal });
+    stream.on("contentBlock", (b) => {
+      if (b.type === "server_tool_use" && b.name === "web_search") { j.searches++; j.last = "Searching: " + (b.input && b.input.query || ""); }
+      else if (b.type === "server_tool_use" && b.name === "web_fetch") { j.fetches++; j.last = "Reading: " + (b.input && b.input.url || ""); }
+    });
+    const msg = await stream.finalMessage();
+    if (msg.container && msg.container.id) container = msg.container.id;
+    messages.push({ role: "assistant", content: msg.content });
+    if (msg.stop_reason === "pause_turn") { j.last = "Still researching..."; continue; }
+    if (msg.stop_reason === "refusal") throw new Error("Claude declined to complete this screening.");
+    if (msg.stop_reason === "max_tokens") throw new Error("the answer was too long and was cut off. Try again.");
+    const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
+    let rec, errs;
+    try { rec = extractJson(text); errs = validate(rec); }
+    catch (x) { errs = [x.message]; }
+    if (!errs.length) return rec;
+    if (repairs++ >= 2) throw new Error("the record failed Lens checks: " + errs.join(" "));
+    j.last = "Fixing the record so it passes Lens checks...";
+    messages.push({ role: "user", content: "The record did not pass the Lens checks:\n- " + errs.join("\n- ") +
+      "\nReturn the complete corrected JSON record only, with no other text." });
+  }
+  throw new Error("the screening took too many steps. Try again.");
+}
+
 /* ---------- Backup / restore ---------- */
 $("#btn-add").onclick = () => location.hash = "add";
+$("#btn-settings").onclick = () => location.hash = "settings";
 $("#btn-export").onclick = () => download(`lens-backup-${today()}.json`, JSON.stringify({ lens: 1, screenings, ratings }, null, 2), "application/json");
 $("#btn-import").onclick = () => $("#file-import").click();
 $("#file-import").onchange = async (e) => {
@@ -340,6 +481,7 @@ function alertBox(t) { const d = document.createElement("p"); d.className = "not
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === "add") viewAdd();
+  else if (h === "settings") viewSettings();
   else if (h.startsWith("s-")) viewRecord(h.slice(2));
   else viewList();
   window.scrollTo(0, 0);
