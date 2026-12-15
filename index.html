@@ -3,492 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lens: Startup Screening Hub</title>
+<title>Lens screening reports</title>
 <meta name="robots" content="noindex">
 <style>
-  :root {
-    --bg: #f6f7f9; --card: #fff; --ink: #1c2330; --muted: #5d6778; --line: #dfe3ea;
-    --accent: #1f4e8c; --accent-ink: #fff;
-    --green: #1e7b47; --green-bg: #e3f4ea; --amber: #9a5b00; --amber-bg: #fdf0d9;
-    --red: #b42318; --red-bg: #fde7e5; --gray: #5d6778; --gray-bg: #eceef2;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header.top { background: var(--accent); color: var(--accent-ink); padding: 14px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  header.top h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
-  header.top h1 a { color: inherit; text-decoration: none; }
-  header.top .sub { opacity: .85; font-size: 13px; }
-  header.top .spacer { flex: 1; }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-bottom: 20px; }
-  h2 { font-size: 18px; margin: 0 0 12px; }
-  h3 { font-size: 15px; margin: 18px 0 8px; }
-  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 14px; border-radius: 7px; cursor: pointer; text-decoration: none; display: inline-block; }
-  button.primary, .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  header.top button { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
-  button.danger { color: var(--red); border-color: #f1b8b2; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  textarea { width: 100%; min-height: 200px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1px solid var(--line); border-radius: 7px; }
-  input[type=text], select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
-  tr.click { cursor: pointer; } tr.click:hover { background: #f1f4f9; }
-  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .Green { color: var(--green); background: var(--green-bg); }
-  .Amber { color: var(--amber); background: var(--amber-bg); }
-  .Red { color: var(--red); background: var(--red-bg); }
-  .Gray, .Pending { color: var(--gray); background: var(--gray-bg); }
-  .STOP { color: #fff; background: var(--red); } .HOLD { color: #fff; background: var(--amber); } .ADVANCE { color: #fff; background: var(--green); }
-  .muted { color: var(--muted); } .small { font-size: 13px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px 24px; }
-  .kv b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
-  .src a { word-break: break-all; }
-  .err { color: var(--red); white-space: pre-wrap; } .ok { color: var(--green); }
-  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .score { font-size: 28px; font-weight: 700; }
-  .notice { background: #eef3fb; border: 1px solid #cfdcf0; border-radius: 8px; padding: 10px 14px; font-size: 13px; }
-  .hidden { display: none !important; }
-  ul { margin: 4px 0; padding-left: 20px; }
-  @media print {
-    header.top, .no-print, button { display: none !important; }
-    body { background: #fff; } main { padding: 0; max-width: none; }
-    .card { border: none; padding: 0 0 12px; }
-  }
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1513);--ink:light-dark(#14201c,#e8efe9);--muted:light-dark(#5b6b64,#9fb0a8);--line:light-dark(#dfe6e2,#26322d);
+--g:light-dark(#1e7b47,#6fd39b);--gb:light-dark(#e3f4ea,#173326);--a:light-dark(#9a5b00,#f0b45a);--ab:light-dark(#fdf0d9,#3a2a10);--r:light-dark(#b42318,#ff8a7a);--rb:light-dark(#fde7e5,#3d1612);--y:light-dark(#5b6b64,#a9b5b0);--yb:light-dark(#eceff0,#222a27)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+header{background:#00463c;color:#fff;padding:22px 16px}header p{color:#e6f5c8;margin:4px 0 0}
+header a{color:#fff}h1{margin:0;font-size:30px}h2{font-size:22px}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 50px}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}
+tr.click{cursor:pointer}tr.click:hover{background:var(--yb)}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.Green{color:var(--g);background:var(--gb)}.Amber{color:var(--a);background:var(--ab)}.Red{color:var(--r);background:var(--rb)}.Gray,.Pending{color:var(--y);background:var(--yb)}
+.STOP{background:#ff6f59;color:#fff}.HOLD{background:#c98a00;color:#fff}.ADVANCE{background:#1e7b47;color:#fff}
+.muted{color:var(--muted)}.small{font-size:14px}.src a{word-break:break-all}a{color:inherit}
 </style>
 </head>
 <body>
-<header class="top">
-  <h1><a href="#">Lens</a></h1>
-  <span class="sub">AI-Powered Due Diligence. Startup screening hub</span>
-  <span class="spacer"></span>
-  <button id="btn-add">Paste a record</button>
-  <button id="btn-settings">Settings</button>
-  <button id="btn-export">Back up all</button>
-  <button id="btn-import">Restore backup</button>
-  <input id="file-import" type="file" accept="application/json" class="hidden">
-</header>
-<main id="app"></main>
-
-<script type="module">
-/* ---------- Constants from the screening prompt ---------- */
-const CRITERIA = [
-  [1, "Product maturity and live capabilities", 18],
-  [2, "Customer evidence and market validation", 12],
-  [3, "Customer concentration risk", 4],
-  [4, "Security, data access and AI privacy", 10],
-  [5, "Team and founder quality", 14],
-  [6, "Investors and backing", 6],
-  [7, "Funding traction and stage benchmark", 4],
-  [8, "Deployment feasibility (on-premise or BYOC)", 8],
-  [9, "Location and geographic presence", 2],
-];
-const HUMAN = {
-  10: { c: "Key differentiating capability", max: 14 },
-  11: { c: "Strategic fit", max: 8 },
-};
-const RATINGS = ["Green", "Amber", "Red", "Gray"];
-const KEY_S = "lens.screenings.v1";
-const KEY_R = "lens.ratings.v1";
-
-/* ---------- Storage (browser only) ---------- */
-const load = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
-const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-let screenings = load(KEY_S);
-let ratings = load(KEY_R);
-
-/* ---------- Helpers ---------- */
+<header><h1><a href="#">Lens screening reports</a></h1><p>Read-only archive. Screenings run in the Lens hub in Claude.</p></header>
+<main id="app"><p class="muted">Loading...</p></main>
+<script>
+{
 const $ = (s) => document.querySelector(s);
-const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : "");
-const link = (u, t) => { const s = safeUrl(u); return s ? `<a href="${esc(s)}" target="_blank" rel="noopener noreferrer">${esc(t || s)}</a>` : esc(t || u || ""); };
-const pts = (r, max) => (r === "Green" ? max : r === "Amber" ? max / 2 : 0);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link = (u,t) => /^https:\/\//i.test(String(u||"")) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t||u)}</a>` : esc(t||u||"");
 const pill = (r) => `<span class="pill ${esc(r)}">${esc(r)}</span>`;
-const today = () => new Date().toISOString().slice(0, 10);
+const pts = (r,m) => r === "Green" ? m : r === "Amber" ? m/2 : 0;
+const get = async (p) => { const r = await fetch(p, {cache: "no-cache"}); if (!r.ok) throw new Error(p + " " + r.status); return r.json(); };
 
-function part1(rec) { return rec.rows.reduce((s, r) => s + pts(r.r, r.max), 0); }
-
-function finalResult(rec, rt) {
-  const p1 = part1(rec);
-  const p2 = pts(rt["10"], 14) + pts(rt["11"], 8);
-  const total = p1 + p2;
-  const all = rec.rows.map((r) => r.r).concat([rt["10"], rt["11"]]);
-  const anyGray = all.includes("Gray"), anyRed = all.includes("Red");
-  let status;
-  if (total <= 49 && !anyGray) status = "STOP";
-  else if (anyRed || anyGray) status = "HOLD";
-  else if (total <= 69) status = "HOLD";
-  else status = "ADVANCE";
-  const why = status === "STOP" ? "Total score is 0 to 49 and no row is Gray."
-    : (anyRed || anyGray) ? "At least one row is rated Red or Gray."
-    : status === "HOLD" ? "Total score is 50 to 69." : "Total score is 70 or more with no Red or Gray rows.";
-  return { p1, p2, total, status, why };
-}
-
-/* ---------- Validation of a pasted record ---------- */
-function validate(rec) {
-  const e = [];
-  if (!rec || typeof rec !== "object" || Array.isArray(rec)) return ["The code is not a JSON object."];
-  if (rec.spl !== 1) e.push('"spl" must be 1.');
-  if (typeof rec.rec !== "string" || !/^SPL-\d{8}-[A-Za-z0-9-]+$/.test(rec.rec)) e.push('"rec" must look like SPL-YYYYMMDD-StartupName (letters, digits and hyphens only).');
-  if (!rec.name) e.push('"name" is missing.');
-  if (!safeUrl(rec.site)) e.push('"site" must start with https://');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(rec.date || "")) e.push('"date" must be YYYY-MM-DD.');
-  if (!Array.isArray(rec.rows) || rec.rows.length !== 9) e.push('"rows" must have exactly 9 entries.');
-  else {
-    let sum = 0;
-    rec.rows.forEach((r, i) => {
-      const [n, , max] = CRITERIA[i];
-      if (r.n !== n) e.push(`Row ${i + 1}: "n" should be ${n}.`);
-      if (r.max !== max) e.push(`Row ${n}: "max" should be ${max}.`);
-      if (!RATINGS.includes(r.r)) e.push(`Row ${n}: rating must be Green, Amber, Red or Gray.`);
-      if (!r.f) e.push(`Row ${n}: finding "f" is missing.`);
-      if (!Array.isArray(r.src)) e.push(`Row ${n}: "src" must be a list.`);
-      if ((r.r === "Red" || r.r === "Gray") && (!r.q || /^none$/i.test(r.q))) e.push(`Row ${n}: Red and Gray rows need a Step 2 question.`);
-      if (r.r === "Red" && !(rec.steps && rec.steps[String(n)])) e.push(`Row ${n}: Red rows need a mitigation step in "steps".`);
-      sum += Number(r.max) || 0;
-    });
-    if (sum !== 78) e.push(`Row max values add up to ${sum}, not 78.`);
-  }
-  if (!rec.p2 || !rec.p2["10"] || !rec.p2["11"]) e.push('"p2" must hold entries "10" and "11".');
-  const text = JSON.stringify(rec);
-  if (/[–—]/.test(text)) e.push("Remove em dashes and en dashes (plain text only).");
-  if (/<\/?[a-z][^>]*>/i.test(text)) e.push("Remove HTML tags (plain text only).");
-  return e;
-}
-
-function uniqueRec(id) {
-  if (!screenings[id]) return id;
-  let n = 2; while (screenings[`${id}-${n}`]) n++; return `${id}-${n}`;
-}
-
-/* ---------- Views ---------- */
-function viewList() {
-  const recs = Object.values(screenings).sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.rec.localeCompare(a.rec));
-  const rows = recs.map((r) => {
-    const rt = ratings[r.rec] || {};
-    const done = rt.generated && RATINGS.includes(rt["10"]) && RATINGS.includes(rt["11"]);
-    const fr = done ? finalResult(r, rt) : null;
-    return `<tr class="click" data-rec="${esc(r.rec)}">
-      <td><b>${esc(r.name)}</b><div class="small muted">${esc(r.rec)}</div></td>
-      <td>${esc(r.date)}</td><td>${esc(r.industry)}</td><td>${esc(r.stage)}</td>
-      <td>${part1(r)} / 78</td>
-      <td>${fr ? `${fr.total} / 100 ${pill(fr.status)}` : pill("Pending") + ' <span class="small muted">team rating</span>'}</td></tr>`;
-  }).join("");
-  $("#app").innerHTML = `
-    <div class="card no-print">
-      <h2>New screening</h2>
-      <div id="run-area"></div>
-    </div>
-    <div class="card">
-      <h2>Screenings</h2>
-      ${recs.length ? `<table><thead><tr><th>Startup</th><th>Date</th><th>Industry</th><th>Stage</th><th>Part 1</th><th>Final</th></tr></thead><tbody>${rows}</tbody></table>`
-        : `<p class="muted">No screenings yet. Enter a startup above and press <b>Start screening</b>.</p>`}
-    </div>
-    <p class="notice">Screenings and team ratings are stored in this browser only. Only the startup name and website (plus the screening instructions) are sent to Claude when you press Start. Use <b>Back up all</b> to save a file you can restore on another computer or share with the team.</p>`;
+async function list() {
+  let idx = [];
+  try { idx = await get("reports/index.json"); } catch {}
+  $("#app").innerHTML = `<div class="card"><h2>Screenings</h2>${idx.length ? `<table><thead><tr><th>Startup</th><th>Date</th><th>Industry</th><th>Part 1</th><th>Final</th></tr></thead><tbody>${idx.map((x) =>
+    `<tr class="click" data-rec="${esc(x.rec)}"><td><b>${esc(x.name)}</b><div class="small muted">${esc(x.rec)}</div></td><td>${esc(x.date)}</td><td>${esc(x.industry)}</td><td>${esc(x.part1)} of 78</td><td>${x.final ? `${esc(x.final.total)} of 100 ${pill(x.final.status)}` : pill("Pending")}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="muted">No reports archived yet.</p>`}</div>`;
   document.querySelectorAll("tr[data-rec]").forEach((tr) => tr.onclick = () => location.hash = "s-" + tr.dataset.rec);
-  renderRun();
 }
 
-function viewAdd() {
-  $("#app").innerHTML = `
-    <div class="card">
-      <h2>Add screening</h2>
-      <p class="small muted">Paste the one-line JSON record from the Lens screening prompt and click Save to hub. Lens checks the code before saving.</p>
-      <textarea id="paste" placeholder='{"spl":1,"rec":"SPL-YYYYMMDD-StartupName", ...}'></textarea>
-      <div class="row-actions" style="margin-top:10px">
-        <button class="primary" id="btn-save">Save to hub</button>
-        <a class="btn" href="#">Cancel</a>
-      </div>
-      <div id="msg" style="margin-top:10px"></div>
-    </div>`;
-  $("#btn-save").onclick = () => {
-    let rec;
-    try { rec = JSON.parse($("#paste").value.trim().replace(/^```(json)?|```$/g, "").trim()); }
-    catch (x) { $("#msg").innerHTML = `<div class="err">This is not valid JSON: ${esc(x.message)}</div>`; return; }
-    const errs = validate(rec);
-    if (errs.length) { $("#msg").innerHTML = `<div class="err">Not saved. Please fix:\n- ${errs.map(esc).join("\n- ")}</div>`; return; }
-    location.hash = "s-" + saveRecord(rec);
-  };
+async function show(id) {
+  if (!/^[A-Za-z0-9-]+$/.test(id)) return list();
+  let doc; try { doc = await get(`reports/${id}.json`); } catch { $("#app").innerHTML = `<div class="card"><p>Report not found. <a href="#">All reports</a></p></div>`; return; }
+  const rec = doc.screening, rt = doc.teamRatings || {};
+  const p1 = rec.rows.reduce((s,r) => s + pts(r.r, r.max), 0);
+  $("#app").innerHTML = `<p><a href="#">All reports</a> · <a href="reports/${esc(id)}.md">Markdown</a> · <a href="reports/${esc(id)}.json">JSON</a></p>
+    <div class="card"><h2>${esc(rec.name)}</h2><p class="small muted">${esc(rec.rec)}. Screened ${esc(rec.date)}. ${link(rec.site)}</p><p>${esc(rec.what)}</p>
+    <p class="small">Industry: ${esc(rec.industry)}. Stage: ${esc(rec.stage)}. Capital: ${esc(rec.capital)}.</p><p class="small">Team: ${esc(rec.team)}</p></div>
+    <div class="card"><h2>Part 1: ${p1} of 78</h2><table><thead><tr><th>Row</th><th>Criterion</th><th>Rating</th><th>Finding</th></tr></thead><tbody>${rec.rows.map((r) =>
+      `<tr><td>${r.n}</td><td>${esc(r.c)}<div class="small muted">max ${r.max}</div></td><td>${pill(r.r)}</td><td>${esc(r.f)}${(r.src||[]).map((s) => `<div class="src small">${link(s.u, s.t)}</div>`).join("")}${r.q && !/^none$/i.test(r.q) ? `<div class="small"><b>Step 2:</b> ${esc(r.q)}</div>` : ""}${rec.steps && rec.steps[r.n] ? `<div class="small"><b>Mitigation:</b> ${esc(rec.steps[r.n])}</div>` : ""}</td></tr>`).join("")}</tbody></table>
+    <p>Other flags: ${esc(rec.other || "None identified")}</p></div>
+    <div class="card"><h2>Part 2: Partnership Team</h2>${["10","11"].map((n) => `<h3>Row ${n}: ${rt[n] ? pill(rt[n]) : pill("Pending")}</h3><ul>${(((rec.p2||{})[n]||{}).ev||[]).map((e) => `<li>${esc(e.t)} (${link(e.u, e.s)})</li>`).join("")}</ul>`).join("")}</div>`;
 }
 
-function saveRecord(rec) {
-  const norm = (u) => String(u || "").replace(/^https?:\/\/(www\.)?/i, "").replace(/\/+$/, "").toLowerCase();
-  const earlier = Object.values(screenings).filter((s) => norm(s.site) === norm(rec.site));
-  rec.rec = uniqueRec(rec.rec);
-  rec.savedAt = new Date().toISOString();
-  screenings[rec.rec] = rec; save(KEY_S, screenings);
-  if (earlier.length) sessionStorage.setItem("lens.earlier", earlier.map((s) => s.date).sort().pop());
-  return rec.rec;
+function route() { const h = decodeURIComponent(location.hash.slice(1)); h.startsWith("s-") ? show(h.slice(2)) : list(); }
+window.addEventListener("hashchange", route); route();
 }
-
-function viewRecord(id) {
-  const rec = screenings[id];
-  if (!rec) { $("#app").innerHTML = `<div class="card"><h2>Not found</h2><p>No screening ${esc(id)} in this browser. <a href="#">Back to list</a></p></div>`; return; }
-  const rt = ratings[id] || (ratings[id] = {});
-  const earlier = sessionStorage.getItem("lens.earlier"); sessionStorage.removeItem("lens.earlier");
-  const p1 = part1(rec);
-  const counts = RATINGS.map((r) => `${rec.rows.filter((x) => x.r === r).length} ${r}`).join(", ");
-  const srcList = (src) => (src || []).map((s) => `<div class="src small">${link(s.u, s.t)}</div>`).join("");
-  const rowsHtml = rec.rows.map((r) => `
-    <tr><td>${r.n}</td><td><b>${esc(r.c)}</b><div class="small muted">max ${r.max}</div></td>
-      <td>${pill(r.r)}<div class="small">${pts(r.r, r.max)} pts</div></td>
-      <td>${esc(r.f)}${srcList(r.src)}
-        ${r.q && !/^none$/i.test(r.q) ? `<div class="small" style="margin-top:6px"><b>Step 2:</b> ${esc(r.q)}</div>` : ""}
-        ${rec.steps && rec.steps[r.n] ? `<div class="small" style="margin-top:4px"><b>Mitigation:</b> ${esc(rec.steps[r.n])}</div>` : ""}
-        ${(rec.limited || []).map(String).includes(String(r.n)) ? `<div class="small muted">Public evidence limited</div>` : ""}
-      </td></tr>`).join("");
-  const p2Block = (n) => {
-    const d = rec.p2[n] || {}; const h = HUMAN[n];
-    const opts = RATINGS.map((r) => `<option ${rt[n] === r ? "selected" : ""}>${r}</option>`).join("");
-    return `<div class="card">
-      <h3 style="margin-top:0">Row ${n}. ${esc(h.c)} <span class="muted small">(team rated, max ${h.max}: Green ${h.max}, Amber ${h.max / 2}, Red 0, Gray 0)</span></h3>
-      <ul>${(d.ev || []).map((e) => `<li>${esc(e.t)} <span class="small">(${link(e.u, e.s)})</span></li>`).join("") || "<li class='muted'>No evidence listed.</li>"}</ul>
-      ${d.q ? `<p class="small"><b>Suggested question:</b> ${esc(d.q)}</p>` : ""}
-      <label class="no-print">Team rating: <select data-row="${n}"><option value="">Not rated</option>${opts}</select></label>
-      <span class="print-only">${rt[n] ? pill(rt[n]) : ""}</span>
-    </div>`;
-  };
-  const ready = RATINGS.includes(rt["10"]) && RATINGS.includes(rt["11"]);
-  const fr = ready && rt.generated ? finalResult(rec, rt) : null;
-
-  $("#app").innerHTML = `
-    <div class="row-actions no-print" style="margin-bottom:14px">
-      <a class="btn" href="#">&larr; All screenings</a>
-      <span class="spacer" style="flex:1"></span>
-      <button id="dl-json">Download JSON</button>
-      <button id="dl-csv">Download CSV</button>
-      <button id="dl-print">Print / Save as PDF</button>
-      <button class="danger" id="del">Delete</button>
-    </div>
-    ${earlier ? `<p class="notice no-print">This startup was screened before on ${esc(earlier)}. The team must rate Rows 10 and 11 again on this new evidence. Earlier team ratings do not carry over.</p>` : ""}
-    <div class="card">
-      <h2>${esc(rec.name)}</h2>
-      <div class="small muted">${esc(rec.rec)} · screened ${esc(rec.date)} · ${link(rec.site)}</div>
-      <p>${esc(rec.what)}</p>
-      <div class="grid">
-        <div class="kv"><b>Industry</b>${esc(rec.industry)}</div>
-        <div class="kv"><b>Stage</b>${esc(rec.stage)}</div>
-        <div class="kv"><b>Capital</b>${esc(rec.capital)}</div>
-        <div class="kv"><b>Team</b>${esc(rec.team)}</div>
-      </div>
-    </div>
-    <div class="card">
-      <h2>Part 1: AI-rated criteria <span class="muted small">(${counts})</span></h2>
-      <div class="score">${p1} <span class="muted small">of 78</span></div>
-      <table><thead><tr><th>#</th><th>Criterion</th><th>Rating</th><th>Finding and sources</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-      <h3>Other flags</h3><p>${esc(rec.other || "None identified")}</p>
-      <h3>Signals</h3>${(rec.signals || []).length ? `<ul>${rec.signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : `<p class="muted">None</p>`}
-    </div>
-    <h2>Part 2: Partnership Team ratings</h2>
-    ${p2Block("10")}${p2Block("11")}
-    <div class="card">
-      <div class="row-actions no-print">
-        <label>Reviewer: <input type="text" id="reviewer" value="${esc(rt.reviewer || "")}" placeholder="Name"></label>
-        <button class="primary" id="gen" ${ready ? "" : "disabled"}>Generate Final Brief</button>
-        ${ready ? "" : `<span class="small muted">Rate Rows 10 and 11 to unlock the final score and status.</span>`}
-      </div>
-      ${fr ? `
-        <h2 style="margin-top:16px">Final brief</h2>
-        <div class="row-actions"><span class="score">${fr.total} <span class="muted small">of 100</span></span> ${pill(fr.status)}</div>
-        <p>Part 1: ${fr.p1} of 78. Part 2: ${fr.p2} of 22. ${esc(fr.why)}</p>
-        ${rec.rows.filter((r) => r.r === "Red" || r.r === "Gray").length ? `<h3>Rows to resolve</h3><ul>${rec.rows.filter((r) => r.r === "Red" || r.r === "Gray").map((r) =>
-          `<li>Row ${r.n} (${r.r}): ${esc(r.q)}${rec.steps && rec.steps[r.n] ? ` Mitigation: ${esc(rec.steps[r.n])}` : ""}</li>`).join("")}</ul>` : ""}
-        <p class="small muted">Rated by ${esc(rt.reviewer || "not named")} on ${esc(rt.generated)}.</p>` : ""}
-    </div>`;
-
-  document.querySelectorAll("select[data-row]").forEach((s) => s.onchange = () => {
-    rt[s.dataset.row] = s.value || undefined; delete rt.generated; save(KEY_R, ratings); viewRecord(id);
-  });
-  $("#reviewer").oninput = (e) => { rt.reviewer = e.target.value; save(KEY_R, ratings); };
-  $("#gen").onclick = () => { rt.generated = today(); save(KEY_R, ratings); viewRecord(id); };
-  $("#dl-json").onclick = () => download(`${id}.json`, JSON.stringify({ screening: rec, teamRatings: rt }, null, 2), "application/json");
-  $("#dl-csv").onclick = () => download(`${id}.csv`, toCsv(rec, rt), "text/csv");
-  $("#dl-print").onclick = () => window.print();
-  $("#del").onclick = (e) => {
-    if (e.target.dataset.armed) { delete screenings[id]; delete ratings[id]; save(KEY_S, screenings); save(KEY_R, ratings); location.hash = ""; }
-    else { e.target.dataset.armed = 1; e.target.textContent = "Click again to delete"; }
-  };
-}
-
-function toCsv(rec, rt) {
-  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [["Row", "Criterion", "Max", "Rating", "Points", "Finding", "Sources", "Step 2 question", "Mitigation"].map(q).join(",")];
-  rec.rows.forEach((r) => lines.push([r.n, r.c, r.max, r.r, pts(r.r, r.max), r.f, (r.src || []).map((s) => `${s.t} ${s.u}`).join(" | "), r.q, (rec.steps || {})[r.n] || ""].map(q).join(",")));
-  ["10", "11"].forEach((n) => lines.push([n, HUMAN[n].c, HUMAN[n].max, rt[n] || "Not rated", rt[n] ? pts(rt[n], HUMAN[n].max) : 0,
-    (rec.p2[n].ev || []).map((e) => e.t).join(" | "), (rec.p2[n].ev || []).map((e) => `${e.s} ${e.u}`).join(" | "), rec.p2[n].q, ""].map(q).join(",")));
-  return lines.join("\r\n");
-}
-
-function download(name, text, type) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([text], { type }));
-  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-/* ---------- Automatic screening with Claude ---------- */
-const KEY_API = "lens.apiKey";
-const MODEL = "claude-opus-5-5";
-let job = null; // { name, site, status, searches, fetches, last, started, error, ctrl, rec }
-
-function viewSettings() {
-  const has = !!localStorage.getItem(KEY_API);
-  $("#app").innerHTML = `
-    <div class="card">
-      <h2>Settings</h2>
-      <p>Lens runs screenings with Claude (${MODEL}) and web search, using your Claude API key.</p>
-      <p class="small muted">The key is kept only in this browser and is sent only to api.anthropic.com. It is never stored on the website or in GitHub. Anyone who uses this browser profile can use it, so remove it on shared computers. Get a key at console.anthropic.com, under API keys. Usage is billed to that Console account.</p>
-      <div class="row-actions">
-        <input type="password" id="api-key" placeholder="${has ? "Saved. Paste a new key to replace it" : "sk-ant-..."}" style="min-width:320px" autocomplete="off">
-        <button class="primary" id="key-save">Save key</button>
-        ${has ? '<button class="danger" id="key-del">Remove key</button>' : ""}
-        <a class="btn" href="#">Done</a>
-      </div>
-      <div id="msg" style="margin-top:10px">${has ? '<span class="ok">A key is saved in this browser.</span>' : ""}</div>
-    </div>`;
-  $("#key-save").onclick = () => {
-    const v = $("#api-key").value.trim();
-    if (!/^sk-ant-/.test(v)) { $("#msg").innerHTML = '<span class="err">That does not look like a Claude API key (it should start with sk-ant-).</span>'; return; }
-    localStorage.setItem(KEY_API, v); viewSettings();
-  };
-  if (has) $("#key-del").onclick = () => { localStorage.removeItem(KEY_API); viewSettings(); };
-}
-
-function renderRun() {
-  const area = $("#run-area"); if (!area) return;
-  const hasKey = !!localStorage.getItem(KEY_API);
-  if (job && job.status === "running") {
-    const secs = Math.round((Date.now() - job.started) / 1000);
-    area.innerHTML = `
-      <p><b>Screening ${esc(job.name)}</b> <span class="muted small">(${esc(job.site)})</span></p>
-      <p class="small">Running for ${Math.floor(secs / 60)}m ${secs % 60}s. ${job.searches} web searches, ${job.fetches} pages read. A full screening usually takes 5 to 15 minutes. Keep this tab open.</p>
-      <p class="small muted">${esc(job.last || "Starting...")}</p>
-      <button class="danger" id="run-cancel">Cancel</button>`;
-    $("#run-cancel").onclick = () => job.ctrl.abort();
-    return;
-  }
-  area.innerHTML = `
-    ${job && job.status === "error" ? `<p class="err">The screening of ${esc(job.name)} did not finish: ${esc(job.error)}</p>` : ""}
-    ${hasKey ? "" : `<p class="notice">Add your Claude API key in <a href="#settings">Settings</a> before starting a screening.</p>`}
-    <div class="row-actions">
-      <label>Startup name <input type="text" id="in-name" value="${esc(job?.status === "error" ? job.name : "")}" placeholder="Acme AI"></label>
-      <label>Website <input type="text" id="in-site" value="${esc(job?.status === "error" ? job.site : "")}" placeholder="https://acme.ai" style="min-width:240px"></label>
-      <button class="primary" id="run-start" ${hasKey ? "" : "disabled"}>Start screening</button>
-    </div>
-    <div id="run-msg" class="small" style="margin-top:8px"></div>`;
-  $("#run-start").onclick = () => {
-    const name = $("#in-name").value.trim();
-    let site = $("#in-site").value.trim();
-    if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
-    if (!name || !safeUrl(site) || !/^https?:\/\/[^\s/]+\.[^\s/]+/.test(site)) { $("#run-msg").innerHTML = '<span class="err">Enter both the startup name and its website.</span>'; return; }
-    startJob(name, site);
-  };
-}
-
-function extractJson(text) {
-  const a = text.indexOf("{"), b = text.lastIndexOf("}");
-  if (a < 0 || b <= a) throw new Error("Claude did not return a JSON record.");
-  return JSON.parse(text.slice(a, b + 1));
-}
-
-async function startJob(name, site) {
-  job = { name, site, status: "running", searches: 0, fetches: 0, last: "", started: Date.now(), ctrl: new AbortController() };
-  const tick = setInterval(() => { if (location.hash === "" || location.hash === "#") renderRun(); }, 1000);
-  renderRun();
-  try {
-    const rec = await runScreening(name, site, job);
-    job.status = "done";
-    const id = saveRecord(rec);
-    location.hash = "s-" + id;
-  } catch (x) {
-    job.status = "error";
-    job.error = job.ctrl.signal.aborted ? "cancelled." : (x && x.message) || String(x);
-    renderRun();
-  } finally { clearInterval(tick); }
-}
-
-async function runScreening(name, site, j) {
-  const apiKey = localStorage.getItem(KEY_API);
-  if (!apiKey) throw new Error("no Claude API key is saved. Add one in Settings.");
-  const { default: Anthropic } = await import("./vendor/anthropic-sdk-1.21.0.js");
-  const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
-  const res = await fetch("prompt.md", { cache: "no-cache" });
-  if (!res.ok) throw new Error("could not load the screening instructions (prompt.md).");
-  const system = await res.text();
-  const date = today();
-  const messages = [{ role: "user", content:
-    `Screen this startup for Lens.\nStartup name: ${name}\nWebsite: ${site}\nScreening date: ${date}\n\n` +
-    `Follow every rule in your instructions. Use web search and web fetch to gather the evidence. ` +
-    `When you are done, your final answer must be the JSON record only, with no other text.` }];
-  const tools = [
-    { type: "web_search_20260318", name: "web_search", max_uses: 40 },
-    { type: "web_fetch_20260318", name: "web_fetch", max_uses: 40 },
-  ];
-  let container, repairs = 0;
-  for (let round = 0; round < 15; round++) {
-    const params = {
-      model: MODEL, max_tokens: 64000, system, messages, tools,
-      thinking: { type: "adaptive" }, output_config: { effort: "high" },
-      betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
-    };
-    if (container) params.container = container;
-    const stream = client.beta.messages.stream(params, { signal: j.ctrl.signal });
-    stream.on("contentBlock", (b) => {
-      if (b.type === "server_tool_use" && b.name === "web_search") { j.searches++; j.last = "Searching: " + (b.input && b.input.query || ""); }
-      else if (b.type === "server_tool_use" && b.name === "web_fetch") { j.fetches++; j.last = "Reading: " + (b.input && b.input.url || ""); }
-    });
-    const msg = await stream.finalMessage();
-    if (msg.container && msg.container.id) container = msg.container.id;
-    messages.push({ role: "assistant", content: msg.content });
-    if (msg.stop_reason === "pause_turn") { j.last = "Still researching..."; continue; }
-    if (msg.stop_reason === "refusal") throw new Error("Claude declined to complete this screening.");
-    if (msg.stop_reason === "max_tokens") throw new Error("the answer was too long and was cut off. Try again.");
-    const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("\n");
-    let rec, errs;
-    try { rec = extractJson(text); errs = validate(rec); }
-    catch (x) { errs = [x.message]; }
-    if (!errs.length) return rec;
-    if (repairs++ >= 2) throw new Error("the record failed Lens checks: " + errs.join(" "));
-    j.last = "Fixing the record so it passes Lens checks...";
-    messages.push({ role: "user", content: "The record did not pass the Lens checks:\n- " + errs.join("\n- ") +
-      "\nReturn the complete corrected JSON record only, with no other text." });
-  }
-  throw new Error("the screening took too many steps. Try again.");
-}
-
-/* ---------- Backup / restore ---------- */
-$("#btn-add").onclick = () => location.hash = "add";
-$("#btn-settings").onclick = () => location.hash = "settings";
-$("#btn-export").onclick = () => download(`lens-backup-${today()}.json`, JSON.stringify({ lens: 1, screenings, ratings }, null, 2), "application/json");
-$("#btn-import").onclick = () => $("#file-import").click();
-$("#file-import").onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return;
-  try {
-    const data = JSON.parse(await f.text());
-    if (data.lens !== 1) throw new Error("Not a Lens backup file.");
-    let added = 0;
-    for (const [k, v] of Object.entries(data.screenings || {})) {
-      if (!screenings[k] && !validate(v).length) { screenings[k] = v; if (data.ratings && data.ratings[k]) ratings[k] = data.ratings[k]; added++; }
-    }
-    save(KEY_S, screenings); save(KEY_R, ratings);
-    alertBox(`Restored ${added} screening(s). Existing screenings were kept as they were.`);
-  } catch (x) { alertBox("Restore failed: " + x.message); }
-  e.target.value = ""; route();
-};
-function alertBox(t) { const d = document.createElement("p"); d.className = "notice"; d.textContent = t; setTimeout(() => $("#app").prepend(d), 0); }
-
-/* ---------- Router ---------- */
-function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (h === "add") viewAdd();
-  else if (h === "settings") viewSettings();
-  else if (h.startsWith("s-")) viewRecord(h.slice(2));
-  else viewList();
-  window.scrollTo(0, 0);
-}
-window.addEventListener("hashchange", route);
-route();
 </script>
-<style>.print-only{display:none} @media print{.print-only{display:inline}}</style>
 </body>
 </html>
