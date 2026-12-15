@@ -1,5 +1,21 @@
 [
   {
+    "rec": "SPL-20261215-oumi",
+    "name": "oumi",
+    "site": "https://OUMI.AI",
+    "date": "2026-12-15",
+    "industry": "AI model development platform (custom LLMs and AI agents)",
+    "stage": "Early (Seed)",
+    "part1": 56,
+    "counts": {
+      "Green": 5,
+      "Amber": 4,
+      "Red": 0,
+      "Gray": 0
+    },
+    "final": null
+  },
+  {
     "rec": "SPL-20261215-CopilotKitAi",
     "name": "CopilotKit",
     "site": "https://www.copilotkit.ai/",
