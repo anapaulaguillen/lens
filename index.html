@@ -5,71 +5,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lens screening reports</title>
 <meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1513);--ink:light-dark(#14201c,#e8efe9);--muted:light-dark(#5b6b64,#9fb0a8);--line:light-dark(#dfe6e2,#26322d);
---g:light-dark(#1e7b47,#6fd39b);--gb:light-dark(#e3f4ea,#173326);--a:light-dark(#9a5b00,#f0b45a);--ab:light-dark(#fdf0d9,#3a2a10);--r:light-dark(#b42318,#ff8a7a);--rb:light-dark(#fde7e5,#3d1612);--y:light-dark(#5b6b64,#a9b5b0);--yb:light-dark(#eceff0,#222a27)}
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f5,#0c1210);--card:light-dark(#fff,#141c19);--ink:light-dark(#14201c,#e8efe9);--muted:light-dark(#5b6b64,#9fb0a8);--line:light-dark(#e1e7e4,#24302b);
+--hero:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+--G:#1f9d5b;--A:#e0a100;--R:#e5484d;--Y:#9aa6a1;
+--Gb:light-dark(#e3f4ea,#16301f);--Ab:light-dark(#fdf1d6,#33280c);--Rb:light-dark(#fde6e6,#3a1516);--Yb:light-dark(#eceff0,#222a27)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
-header{background:#00463c;color:#fff;padding:22px 16px}header p{color:#e6f5c8;margin:4px 0 0}
-header a{color:#fff}h1{margin:0;font-size:30px}h2{font-size:22px}
-main{max-width:1100px;margin:0 auto;padding:22px 16px 50px}
-.card{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted)}
-tr.click{cursor:pointer}tr.click:hover{background:var(--yb)}
-.pill{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600}
-.Green{color:var(--g);background:var(--gb)}.Amber{color:var(--a);background:var(--ab)}.Red{color:var(--r);background:var(--rb)}.Gray,.Pending{color:var(--y);background:var(--yb)}
-.STOP{background:#ff6f59;color:#fff}.HOLD{background:#c98a00;color:#fff}.ADVANCE{background:#1e7b47;color:#fff}
-.brief h1{font-size:30px;margin:6px 0 14px}.brief h2{border-top:2px solid #00463c;padding-top:14px;margin-top:28px}.brief h3{font-size:17px}
-.brief table{font-size:14px;margin:8px 0}.brief td:nth-child(5){min-width:260px}.scroll{overflow-x:auto}
-.brief p strong{font-size:22px}
-@media print{header,.no-print{display:none}main{padding:0}.scroll{overflow:visible}}
-.muted{color:var(--muted)}.small{font-size:14px}.src a{word-break:break-all}a{color:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{background:var(--hero);color:#fff}
+.bar0{display:flex;align-items:center;gap:14px;padding:16px 0;font-size:14px}
+.bar0 b{font-family:"Inter Tight";font-size:20px;margin-right:auto}
+.bar0 a{color:var(--lime);text-decoration:none}.bar0 a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;padding:18px 0 34px;align-items:end}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{color:var(--lime);font-size:14px;opacity:.9}
+.hero h1{font-size:clamp(36px,6vw,60px);line-height:1.02;margin:6px 0 12px}
+.hero p.what{color:var(--lime);font-size:18px;max-width:60ch;margin:0 0 16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.1);border-radius:99px;padding:4px 12px;font-size:14px;color:#fff;text-decoration:none}
+.scorebox{background:rgba(255,255,255,.07);border-radius:18px;padding:22px}
+.scorebox .num{font-size:84px;line-height:.9;font-weight:800}
+.scorebox .of{font-size:22px;opacity:.7;margin-left:6px}
+.badge{display:inline-block;border-radius:10px;padding:6px 14px;font:700 18px "Inter Tight";letter-spacing:.02em}
+.ADVANCE{background:var(--G);color:#fff}.HOLD{background:var(--A);color:#1b1300}.STOP{background:var(--coral);color:#fff}.PENDING{background:rgba(255,255,255,.18);color:#fff}
+.split{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--lime)}
+.split b{display:block;color:#fff;font:700 22px "Inter Tight"}
+main{padding:26px 0 60px}
+.strip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:-22px;position:relative}
+.seg{display:flex;gap:3px;height:34px;border-radius:8px;overflow:hidden}
+.seg div{display:flex;align-items:center;justify-content:center;font:600 12px Inter;color:#fff}
+.seg .Green{background:var(--G)}.seg .Amber{background:var(--A);color:#1b1300}.seg .Red{background:var(--R)}.seg .Gray{background:var(--Y)}.seg .Pending{background:repeating-linear-gradient(45deg,var(--Yb),var(--Yb) 6px,var(--line) 6px,var(--line) 12px);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;font-size:14px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+section{margin-top:34px}
+section>h2{font-size:24px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.attn{border-left:6px solid var(--A)}.attn.ok{border-left-color:var(--G)}
+.attn li{margin:6px 0}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:start}
+.rn{font:800 22px "Inter Tight";color:var(--muted);width:30px}
+.rc{font-weight:600}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600}
+.pill.Green{background:var(--Gb);color:var(--G)}.pill.Amber{background:var(--Ab);color:light-dark(#8a5a00,var(--A))}.pill.Red{background:var(--Rb);color:var(--R)}.pill.Gray,.pill.Pending{background:var(--Yb);color:var(--muted)}
+.pts{grid-column:2/4;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.meter{flex:1;height:6px;background:var(--Yb);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%}
+details{grid-column:1/4;margin-top:6px}
+summary{cursor:pointer;color:var(--muted);font-size:14px}
+details p{margin:8px 0}
+.src{font-size:13px;color:var(--muted)}.src a{word-break:break-word}
+.q{font-size:14px;background:var(--Yb);border-radius:8px;padding:8px 10px;margin-top:8px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 16px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.rep{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;transition:transform .15s}
+.rep:hover{transform:translateY(-2px);border-color:var(--hero)}
+.rep h3{margin:0 0 4px;font-size:22px}
+.rep .meta{color:var(--muted);font-size:14px}
+.rep .sc{display:flex;align-items:end;justify-content:space-between;margin-top:16px}
+.rep .sc .num{font-size:44px;font-weight:800;line-height:1}
+.rep .badge{font-size:14px;padding:4px 10px}.rep .PENDING{background:var(--Yb);color:var(--muted)}
+.foot{margin-top:40px;font-size:14px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+@media print{.bar0,.foot,summary{display:none}details{display:block}details>*{display:block}.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}.card,.strip{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){.rep{transition:none}}
 </style>
 </head>
 <body>
-<header><h1><a href="#">Lens screening reports</a></h1><p>Read-only archive. Screenings run in the Lens hub in Claude.</p></header>
-<script src="vendor/marked-15.0.12.min.js"></script>
-<script src="vendor/purify-3.5.0.min.js"></script>
-<main id="app"><p class="muted">Loading...</p></main>
+<div class="top"><div class="wrap"><div class="bar0"><b>Lens</b><a href="#">All reports</a><a href="https://claude.ai/artifact/SjKxr1SL5CeLHatRdPprH9" target="_blank" rel="noopener">Open Lens hub</a></div><div id="hero"></div></div></div>
+<main><div class="wrap" id="app"><p>Loading...</p></div></main>
 <script>
 {
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const link = (u,t) => /^https:\/\//i.test(String(u||"")) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t||u)}</a>` : esc(t||u||"");
+const link = (u, t) => /^https:\/\//i.test(String(u||"")) ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t||u)}</a>` : esc(t||u||"");
+const pts = (r, m) => r === "Green" ? m : r === "Amber" ? m/2 : 0;
 const pill = (r) => `<span class="pill ${esc(r)}">${esc(r)}</span>`;
-const pts = (r,m) => r === "Green" ? m : r === "Amber" ? m/2 : 0;
-const get = async (p) => { const r = await fetch(p, {cache: "no-cache"}); if (!r.ok) throw new Error(p + " " + r.status); return r.json(); };
+const COLOR = {Green:"var(--G)", Amber:"var(--A)", Red:"var(--R)", Gray:"var(--Y)"};
+const HUMAN = {"10":["Key differentiating capability",14],"11":["Strategic fit",8]};
+const RAT = ["Green","Amber","Red","Gray"];
+const get = async (p) => { const r = await fetch(p, {cache:"no-cache"}); if (!r.ok) throw new Error(p); return r.json(); };
+const host = (u) => String(u||"").replace(/^https?:\/\/(www\.)?/i,"").replace(/\/.*$/,"").toLowerCase();
+
+function final(rec, rt) {
+  if (!rt || !RAT.includes(rt["10"]) || !RAT.includes(rt["11"]) || !rt.generated) return null;
+  const p1 = rec.rows.reduce((s,r) => s + pts(r.r, r.max), 0), p2 = pts(rt["10"],14) + pts(rt["11"],8), total = p1 + p2;
+  const all = rec.rows.map((r) => r.r).concat([rt["10"], rt["11"]]);
+  const gray = all.includes("Gray"), red = all.includes("Red");
+  let status, why;
+  if (total <= 49 && !gray) { status = "STOP"; why = "Total of 0 to 49 with no Gray rows."; }
+  else if (red || gray) { status = "HOLD"; why = "At least one row is Red or Gray."; }
+  else if (total <= 69) { status = "HOLD"; why = "Total of 50 to 69."; }
+  else { status = "ADVANCE"; why = "Total of 70 or more with no Red or Gray rows."; }
+  return {p1, p2, total, status, why};
+}
 
 async function list() {
-  let idx = [];
-  try { idx = await get("reports/index.json"); } catch {}
-  $("#app").innerHTML = `<div class="card"><h2>Screenings</h2>${idx.length ? `<table><thead><tr><th>Startup</th><th>Date</th><th>Industry</th><th>Part 1</th><th>Final</th></tr></thead><tbody>${idx.map((x) =>
-    `<tr class="click" data-rec="${esc(x.rec)}"><td><b>${esc(x.name)}</b><div class="small muted">${esc(x.rec)}</div></td><td>${esc(x.date)}</td><td>${esc(x.industry)}</td><td>${esc(x.part1)} of 78</td><td>${x.final ? `${esc(x.final.total)} of 100 ${pill(x.final.status)}` : pill("Pending")}</td></tr>`).join("")}</tbody></table>`
-    : `<p class="muted">No reports archived yet.</p>`}</div>`;
-  document.querySelectorAll("tr[data-rec]").forEach((tr) => tr.onclick = () => location.hash = "s-" + tr.dataset.rec);
+  document.title = "Lens screening reports";
+  $("#hero").innerHTML = `<div class="hero" style="grid-template-columns:minmax(0,1fr)"><div><div class="eyebrow">Read-only archive</div><h1>Screening reports</h1><p class="what">Every startup screened in Lens, with its score, status and full evidence.</p></div></div>`;
+  let idx = []; try { idx = await get("reports/index.json"); } catch {}
+  $("#app").innerHTML = idx.length ? `<div class="list">${idx.map((x) => `
+    <a class="rep" href="#s-${esc(x.rec)}">
+      <h3>${esc(x.name)}</h3>
+      <div class="meta">${esc(x.industry)}</div>
+      <div class="meta">${esc(x.stage)} · screened ${esc(x.date)}</div>
+      <div class="sc"><div><span class="num">${esc(x.final ? x.final.total : x.part1)}</span><span class="meta"> / ${x.final ? 100 : "78 Part 1"}</span></div>
+      <span class="badge ${x.final ? esc(x.final.status) : "PENDING"}">${x.final ? esc(x.final.status) : "Awaiting team"}</span></div>
+    </a>`).join("")}</div>` : `<div class="card">No reports archived yet.</div>`;
 }
 
 async function show(id) {
   if (!/^[A-Za-z0-9-]+$/.test(id)) return list();
-  $("#app").innerHTML = `<p class="muted">Loading the brief...</p>`;
-  let text;
-  try { const r = await fetch(`reports/${id}.md`, {cache: "no-cache"}); if (!r.ok) throw 0; text = await r.text(); }
-  catch { $("#app").innerHTML = `<div class="card"><p>Report not found. <a href="#">All reports</a></p></div>`; return; }
-  let html;
-  try { html = DOMPurify.sanitize(marked.parse(text), {FORBID_TAGS: ["style", "form", "input", "button"], FORBID_ATTR: ["style"]}); }
-  catch { html = `<pre style="white-space:pre-wrap">${esc(text)}</pre>`; }
-  $("#app").innerHTML = `<p class="no-print"><a href="#">All reports</a> · <a href="reports/${esc(id)}.md">Markdown</a> · <a href="reports/${esc(id)}.json">JSON</a> · <a href="#" id="print">Print or save as PDF</a></p><article class="brief">${html}</article>`;
-  document.querySelectorAll(".brief a").forEach((a) => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
-  document.querySelectorAll(".brief td, .brief strong").forEach((el) => {
-    const t = el.textContent.trim();
-    if (/^(Green|Amber|Red|Gray)$/.test(t)) el.innerHTML = pill(t);
-    const m = t.match(/Status: (STOP|HOLD|ADVANCE)/); if (m) el.insertAdjacentHTML("beforeend", " " + pill(m[1]));
-  });
-  document.querySelectorAll(".brief table").forEach((t) => { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.append(t); });
-  $("#print").onclick = (e) => { e.preventDefault(); window.print(); };
+  let doc; try { doc = await get(`reports/${id}.json`); } catch { $("#app").innerHTML = `<div class="card">Report not found. <a href="#">All reports</a></div>`; return; }
+  const rec = doc.screening, rt = doc.teamRatings || {}, fr = final(rec, rt);
+  const p1 = rec.rows.reduce((s,r) => s + pts(r.r, r.max), 0);
+  const counts = Object.fromEntries(RAT.map((k) => [k, rec.rows.filter((r) => r.r === k).length]));
+  const limited = new Set((rec.limited || []).map(String));
+  const steps = rec.steps || {};
+  document.title = `${rec.name}: Lens final brief`;
+
+  $("#hero").innerHTML = `<div class="hero">
+    <div>
+      <div class="eyebrow">Lens final brief · ${esc(rec.rec)}</div>
+      <h1>${esc(rec.name)}</h1>
+      <p class="what">${esc(rec.what)}</p>
+      <div class="chips">${[rec.industry, rec.stage, "Screened " + rec.date].filter(Boolean).map((c) => `<span class="chip">${esc(c)}</span>`).join("")}${/^https:\/\//i.test(rec.site||"") ? `<a class="chip" href="${esc(rec.site)}" target="_blank" rel="noopener noreferrer">${esc(host(rec.site))} ↗</a>` : ""}</div>
+    </div>
+    <div class="scorebox">
+      <div><span class="num">${fr ? fr.total : p1}</span><span class="of">/ ${fr ? 100 : 78}</span></div>
+      <div style="margin-top:12px"><span class="badge ${fr ? fr.status : "PENDING"}">${fr ? fr.status : "Awaiting team rating"}</span></div>
+      <div class="split"><div><b>${p1}/78</b>Part 1, AI-rated</div><div><b>${fr ? fr.p2 + "/22" : "–"}</b>Part 2, team-rated</div></div>
+      ${fr ? `<div style="font-size:13px;color:var(--lime);margin-top:10px">${esc(fr.why)} Rated by ${esc(rt.reviewer || "the team")} on ${esc(rt.generated)}.</div>` : ""}
+    </div></div>`;
+
+  const segs = rec.rows.map((r) => ({n: r.n, max: r.max, r: r.r}))
+    .concat(["10","11"].map((n) => ({n, max: HUMAN[n][1], r: RAT.includes(rt[n]) ? rt[n] : "Pending"})));
+  const attn = rec.rows.filter((r) => r.r === "Red" || r.r === "Gray");
+  const attn2 = ["10","11"].filter((n) => rt[n] === "Red" || rt[n] === "Gray");
+
+  $("#app").innerHTML = `
+    <div class="strip">
+      <div class="seg" role="img" aria-label="Points by row">${segs.map((s) => `<div class="${esc(s.r)}" style="flex:${s.max}" title="Row ${s.n}: ${esc(s.r)}, ${s.r === "Pending" ? "not rated" : pts(s.r, s.max) + " of " + s.max}">${s.n}</div>`).join("")}</div>
+      <div class="legend">${RAT.map((k) => `<span><i class="dot" style="background:${COLOR[k]}"></i>${counts[k]} ${k}</span>`).join("")}<span>Width of each block = points available for that row</span></div>
+    </div>
+
+    <section>
+      <h2>Needs attention</h2>
+      <div class="card attn ${attn.length || attn2.length || rec.limited?.length ? "" : "ok"}">
+        ${attn.length || attn2.length ? `<ul>${attn.map((r) => `<li><b>Row ${r.n}, ${esc(r.c)}</b> ${pill(r.r)}<br>${esc(r.q)}${steps[r.n] ? `<br><b>Mitigation:</b> ${esc(steps[r.n])}` : ""}</li>`).join("")}${attn2.map((n) => `<li><b>Row ${n}, ${esc(HUMAN[n][0])}</b> ${pill(rt[n])} (team rating)</li>`).join("")}</ul>` : `<p style="margin:0">No Red or Gray rows.</p>`}
+        ${limited.size ? `<p style="margin:10px 0 0"><b>Limited public evidence</b> on rows ${[...limited].sort((a,b) => a-b).join(", ")}. Confirm these directly with the vendor.</p>` : ""}
+      </div>
+    </section>
+
+    <section>
+      <h2>Other flags</h2>
+      <div class="card">${esc(rec.other || "None identified")}</div>
+      ${(rec.signals || []).length ? `<div class="card" style="margin-top:12px"><b>Signals for the bank</b><ul>${rec.signals.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></div>` : ""}
+    </section>
+
+    <section>
+      <h2>Part 1 scorecard <span style="color:var(--muted);font-size:16px;font-weight:500">${p1} of 78</span></h2>
+      <div class="grid2">${rec.rows.map((r) => `
+        <div class="card row">
+          <div class="rn">${r.n}</div><div class="rc">${esc(r.c)}</div><div>${pill(r.r)}</div>
+          <div class="pts"><span class="meter"><i style="width:${pts(r.r, r.max) / r.max * 100}%;background:${COLOR[r.r]}"></i></span>${pts(r.r, r.max)} of ${r.max}${limited.has(String(r.n)) ? " · limited evidence" : ""}</div>
+          <details><summary>Finding and sources</summary>
+            <p>${esc(r.f)}</p>
+            <div class="src">${(r.src || []).map((s) => link(s.u, s.t)).join(" · ")}</div>
+            ${r.q && !/^none$/i.test(r.q) ? `<div class="q"><b>Step 2:</b> ${esc(r.q)}</div>` : ""}
+            ${steps[r.n] ? `<div class="q"><b>Mitigation:</b> ${esc(steps[r.n])}</div>` : ""}
+          </details>
+        </div>`).join("")}</div>
+    </section>
+
+    <section>
+      <h2>Part 2, team-rated <span style="color:var(--muted);font-size:16px;font-weight:500">${fr ? fr.p2 + " of 22" : "awaiting rating"}</span></h2>
+      <div class="grid2">${["10","11"].map((n) => { const d = (rec.p2 || {})[n] || {}; const r = RAT.includes(rt[n]) ? rt[n] : "Pending"; return `
+        <div class="card row">
+          <div class="rn">${n}</div><div class="rc">${esc(HUMAN[n][0])}</div><div>${pill(r === "Pending" ? "Not rated" : r)}</div>
+          <div class="pts"><span class="meter"><i style="width:${r === "Pending" ? 0 : pts(r, HUMAN[n][1]) / HUMAN[n][1] * 100}%;background:${COLOR[r] || "transparent"}"></i></span>${r === "Pending" ? "–" : pts(r, HUMAN[n][1])} of ${HUMAN[n][1]}</div>
+          <details><summary>Evidence (${(d.ev || []).length})</summary>
+            <ul>${(d.ev || []).map((e) => `<li>${esc(e.t)} <span class="src">${link(e.u, e.s)}</span></li>`).join("")}</ul>
+            ${d.q ? `<div class="q"><b>Next question:</b> ${esc(d.q)}</div>` : ""}
+          </details>
+        </div>`; }).join("")}</div>
+    </section>
+
+    <section>
+      <h2>Company profile</h2>
+      <div class="card"><dl class="kv">
+        <dt>Team</dt><dd>${esc(rec.team)}</dd>
+        <dt>Capital</dt><dd>${esc(rec.capital)}</dd>
+        <dt>Website</dt><dd>${link(rec.site)}</dd>
+        <dt>Record</dt><dd>${esc(rec.rec)}</dd>
+      </dl></div>
+    </section>
+
+    <div class="foot"><a href="#">All reports</a><a href="reports/${esc(id)}.md">Markdown</a><a href="reports/${esc(id)}.json">JSON</a><a href="#" id="print">Print or save as PDF</a><a href="https://claude.ai/artifact/SjKxr1SL5CeLHatRdPprH9#s-${esc(rec.rec)}" target="_blank" rel="noopener">Open in Lens</a></div>`;
+  $("#print").onclick = (e) => { e.preventDefault(); document.querySelectorAll("details").forEach((d) => d.open = true); window.print(); };
 }
 
-function route() { const h = decodeURIComponent(location.hash.slice(1)); h.startsWith("s-") ? show(h.slice(2)) : list(); }
+function route() { const h = decodeURIComponent(location.hash.slice(1)); (h.startsWith("s-") ? show(h.slice(2)) : list()); window.scrollTo(0, 0); }
 window.addEventListener("hashchange", route); route();
 }
 </script>
