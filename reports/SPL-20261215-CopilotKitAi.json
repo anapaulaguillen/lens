@@ -9,8 +9,8 @@
       5
     ],
     "link": "",
-    "name": "CopilotKit (legal name not confirmed in an approved source; a secondary article says it was founded in 2023 as Tawkit Inc., team to confirm)",
-    "other": "None identified for Rows 4 and 8. Conflict note: an unofficial third-party aggregator (security-profiles.nudgesecurity.com/app/copilotkit) lists ISO 27001, FedRAMP, PCI and HIPAA for CopilotKit. The vendor's own pages confirm only SOC 2 Type II, and the aggregator is not an approved source, so these extra certifications are not relied on. Regulatory and litigation checks were not part of this section.",
+    "name": "CopilotKit",
+    "other": "Legal name not confirmed in an approved source. A secondary article says the company was founded in 2023 as Tawkit Inc. Team to confirm. Conflict note: an unofficial third-party aggregator (security-profiles.nudgesecurity.com/app/copilotkit) lists ISO 27001, FedRAMP, PCI and HIPAA for CopilotKit. The vendor's own pages confirm only SOC 2 Type II, and the aggregator is not an approved source, so these extra certifications are not relied on.",
     "p2": {
       "10": {
         "ev": [

@@ -104,10 +104,10 @@ Lens hub: https://claude.ai/artifact/SjKxr1SL5CeLHatRdPprH9
 
 ### Step 1. Build the record
 Write the screening as one JSON record in exactly this format. Use plain text only in every value: no HTML, no Markdown, no em dashes or en dashes.
-{"spl":1,"rec":"SPL-YYYYMMDD-StartupName","name":"Startup name (legal name)","site":"https://...","date":"YYYY-MM-DD","industry":"","stage":"","link":"","team":"","capital":"","what":"","rows":[{"n":1,"c":"Product maturity and live capabilities","max":18,"r":"Green","f":"finding","src":[{"t":"source name","u":"https://..."}],"q":"None"}],"p2":{"10":{"ev":[{"t":"finding","s":"source name","u":"https://..."}],"q":"next question"},"11":{"ev":[{"t":"finding","s":"source name","u":"https://..."}],"q":"next question"}},"other":"","signals":[],"limited":[],"steps":{}}
+{"spl":1,"rec":"SPL-YYYYMMDD-StartupName","name":"Startup name","site":"https://...","date":"YYYY-MM-DD","industry":"","stage":"","link":"","team":"","capital":"","what":"","rows":[{"n":1,"c":"Product maturity and live capabilities","max":18,"r":"Green","f":"finding","src":[{"t":"source name","u":"https://..."}],"q":"None"}],"p2":{"10":{"ev":[{"t":"finding","s":"source name","u":"https://..."}],"q":"next question"},"11":{"ev":[{"t":"finding","s":"source name","u":"https://..."}],"q":"next question"}},"other":"","signals":[],"limited":[],"steps":{}}
 What each field holds:
 - rec: Record number SPL-[YYYYMMDD]-[StartupName], using the screening date. Letters, digits and hyphens only, no spaces.
-- name, site, date: Startup name with legal name in brackets if known; website starting with https://; screening date (YYYY-MM-DD).
+- name, site, date: The startup name exactly as given to start the screening (do not add the legal name or any note to it); website starting with https://; screening date (YYYY-MM-DD).
 - industry: A short plain label, for example Payments, Fraud and financial crime, Bank operations (AI agents), RegTech.
 - stage: Early (Seed or Series A) or Growth (Series B or later), written with the round, for example Early (Series A) or Growth (Series C).
 - link: Leave empty.
@@ -116,7 +116,7 @@ What each field holds:
 - what: What the startup does (one crisp sentence summarizing the startup's core product and value proposition for the bank).
 - rows: Exactly 9 entries, Rows 1 to 9 in order. Each has n (row number), c (criterion name as written in Section 2), max (18, 12, 4, 10, 14, 6, 4, 8, 2), r (Green, Amber, Red or Gray), f (the one main verified fact, with any conflict note or "Team to check manually"), src (each source name with its direct URL) and q (the Step 2 question for Red and Gray rows; None for Green and Amber rows). The max values must add up to 78.
 - p2: For Row 10, the claimed differentiators; for Row 11, each product, what it does and the problem it solves. Each item has t (the finding), s (source name) and u (URL). Add one suggested next question (q) for each row.
-- other: Other flags: regulatory or privacy enforcement actions, IP rejections or disputes, conflicting public sources. Write None identified if clear.
+- other: Other flags: a legal name that is not confirmed by an approved source (say what other sources suggest and write Team to confirm), regulatory or privacy enforcement actions, IP rejections or disputes, conflicting public sources. Write None identified if clear.
 - signals: Notable signals for the bank's strategy, one short sentence each, only when a cited source shows them: a Canadian or other major bank, or a direct competitor of the bank, is an investor, customer or partner; or the startup was acquired, is being acquired, or has a pending deal. Leave empty if none.
 - limited: The row numbers where public evidence is limited or comes from an indirect source (for example a reseller-hosted document, or a privacy policy that defers to customer agreements). Leave empty if none.
 - steps: For each Red row, one concrete mitigation step keyed by row number, for example {"4":"Obtain the direct MSA and DPA and negotiate a no-training clause."}. Leave empty if there are no Red rows.
